@@ -1,0 +1,9 @@
+{
+  "name": "japan-autumn-planner",
+  "version": "1.0.0",
+  "description": "Plan an autumn trip to Japan: a route, a card for every day, and a way to rebuild the day when it goes wrong.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test/run.js", "start": "npx --yes serve ." }
+}
