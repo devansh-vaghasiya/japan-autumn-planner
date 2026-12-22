@@ -26,17 +26,25 @@ const SHOTS = {
   ramen: { d: 18, s: "680/593", cap: "Vegan ramen, then the coach", alt: "Bowl of spicy sesame ramen" },
 };
 const LEGS = [
-  { n: "Uozu and Kurobe", on: "7 and 8 Nov", by: "Bullet train from Tokyo", h: 134, at: [["uozu", 0, 12, 41, -3], ["temple", 47, 0, 52, 2], ["aqueduct", 0, 72, 52, 2], ["bridge", 56, 68, 44, -2]] },
-  { n: "Takayama and the villages", on: "9 and 10 Nov", by: "By car, down the Hida valley", h: 134, at: [["pagoda", 0, 0, 47, 2], ["daifuku", 54, 9, 41, -3], ["house", 50, 70, 50, 2], ["viewpoint", 0, 66, 46, -2]] },
-  { n: "The Nakasendo", on: "11 Nov", by: "By car, then eight kilometres on foot", h: 134, at: [["parfait", 2, 4, 36, -2], ["march", 45, 0, 55, 2], ["trail", 47, 57, 50, -2], ["shiba", 3, 67, 36, 3]] },
+  { n: "Uozu and Kurobe", on: "7 and 8 Nov", by: "Bullet train from Tokyo", h: 138, at: [["uozu", 0, 10, 41, -3], ["temple", 47, 0, 52, 2], ["aqueduct", 0, 77, 52, 2], ["bridge", 56, 73, 44, -2]] },
+  { n: "Takayama and the villages", on: "9 and 10 Nov", by: "By car, down the Hida valley", h: 138, at: [["pagoda", 0, 0, 46, 2], ["daifuku", 54, 7, 41, -3], ["house", 52, 77, 48, 2], ["viewpoint", 0, 75, 46, -2]] },
+  { n: "The Nakasendo", on: "11 Nov", by: "By car, then eight kilometres on foot", h: 138, at: [["parfait", 2, 3, 36, -2], ["march", 45, 0, 55, 2], ["trail", 47, 60, 50, -2], ["shiba", 3, 73, 36, 3]] },
   { n: "Kyoto and Nara", on: "12 to 15 Nov", by: "Two trains west", wide: 1, h: 62, mh: 214, at: [["kurama", 73, 1, 27, 2], ["deer", 43, 0, 27, -2], ["inari", 66, 32, 24, 2], ["pilgrim", 37, 28, 23, -2], ["leaves", 4, 15, 30, 3]],
     m: { kurama: [44, 0, 56], deer: [0, 36, 46], inari: [48, 72, 52], pilgrim: [0, 92, 44], leaves: [30, 148, 54] } },
-  { n: "Mount Fuji", on: "16 to 18 Nov", by: "Bullet train, then a coach over the pass", h: 136, at: [["cone", 64, 0, 34, 3], ["lake", 55, 66, 45, -2], ["fuji", 0, 6, 57, -1], ["ramen", 4, 97, 42, 2]] },
+  { n: "Mount Fuji", on: "16 to 18 Nov", by: "Bullet train, then a coach over the pass", h: 142, at: [["cone", 63, 0, 35, 3], ["lake", 60, 73, 40, -2], ["fuji", 0, 4, 55, -1], ["ramen", 6, 101, 42, 2]] },
 ];
-// A photo for a day card: ours by date, or for a new route, a stop on it that we have been to.
-const DAYSHOT = { 7: "uozu", 8: "rails", 9: "pagoda", 10: "house", 11: "trail", 13: "steps", 14: "inari", 15: "leaves", 17: "cone", 18: "fuji" };
+// Photos for a day card: ours by date, or for a new route, stops on it that we have been to.
+const DAYSHOT = { 7: "uozu", 8: "rails", 9: "pagoda", 10: "house", 11: "trail", 13: "steps", 14: "inari", 15: "leaves", 17: "cone", 18: "fuji" };      // the one that stands for the day in the PDF
 const SEEN = [[/Kurobe Gorge/, "rails"], [/Nakasendo/, "trail"], [/Shirakawa-go/, "viewpoint"], [/Ainokura/, "house"], [/Kurama/, "steps"], [/Todai-ji and the deer/, "deer"], [/Fushimi Inari/, "inari"], [/Arashiyama/, "leaves"], [/Uozu/, "uozu"], [/Takayama old town/, "pagoda"], [/slow day by the lake/, "lake"], [/cliff temple/, "temple"]];
-const shotFor = c => c.d ? DAYSHOT[c.d] : (SEEN.find(([re]) => c.rows.some(r => re.test(r.n))) || [])[1];
+const shotsFor = c => c.d ? Object.keys(SHOTS).filter(k => SHOTS[k].d === c.d) : [...new Set(SEEN.filter(([re]) => c.rows.some(r => re.test(r.n))).map(x => x[1]))].slice(0, 2);
+const ratio = k => { const [w, h] = SHOTS[k].s.split("/"); return w / h; };
+// Lay a day's photos out so each keeps its own shape: widths follow the shapes, so a row lines up without cropping anything.
+function mosaic(keys, pic) {
+  const box = (cells, cls = "") => `<div class="mo ${cls}">${cells.map(([g, html]) => `<div style="flex:${g.toFixed(4)} 1 0">${html}</div>`).join("")}</div>`, row = ks => box(ks.map(k => [ratio(k), pic(k)]));
+  if (keys.length === 1) return `<div class="one" style="--a:${ratio(keys[0]).toFixed(4)}">${pic(keys[0])}</div>`;
+  if (keys.length === 3) { const [a, ...b] = [...keys].sort((x, y) => ratio(x) - ratio(y)), tall = b.reduce((s, k) => s + 1 / ratio(k), 0); return box([[ratio(a) * tall, pic(a)], [1, b.map(pic).join("")]], "tri"); }
+  let out = ""; for (let i = 0; i < keys.length; i += 2) out += row(keys.slice(i, i + 2)); return out;
+}
 
 // Dotted line through every photo in order, with an arrowhead wherever the trip moved on.
 function drawTrail(board) {
@@ -55,4 +63,4 @@ function drawTrail(board) {
     m.remove();
   }
 }
-if (typeof module !== "undefined") module.exports = { SHOTS, LEGS, DAYSHOT, SEEN, shotFor };
+if (typeof module !== "undefined") module.exports = { SHOTS, LEGS, DAYSHOT, SEEN, shotsFor, ratio, mosaic };

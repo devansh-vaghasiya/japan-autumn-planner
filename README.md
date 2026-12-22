@@ -15,7 +15,7 @@ It started as a real trip: three people, 6 to 19 November 2026. We wanted Kyoto,
 | | |
 |---|---|
 | **Route** | Set colour, quiet, sights and easy travel. It searches every order of nine bases and picks the nights. Mark a place as a must and it shows what that costs the rest of the trip. |
-| **Photo trail** | The trip in 21 photos, joined in the order it happened. Pick one to open that day. A new route borrows a photo only for places we actually went. |
+| **Photo trail** | The trip in 21 photos, joined in the order it happened. Pick one to see it full size, step through the rest, or go to that day. Day cards show their photos whole, never cropped. A new route borrows a photo only for places we actually went. |
 | **Balance** | Slide between the famous list and the quiet places next door to it. |
 | **Day cards** | Times, what can't move, what to take, cash, and the questions that come up. Print them, or add them to a calendar. |
 | **Cost** | What the route on screen will cost, in rupees, dollars or yen. Travel comes from the hours on the route; everything else is a guess you can change. |

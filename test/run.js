@@ -42,9 +42,13 @@ say(trip.total === 200000 + 110000 + 60000 + 44000 + 20000 + 43000 + 100000 && t
 
 // 5. Photos: every one placed exists, and a place we never went to never borrows one.
 const PH = require(src("photos.js")), placed = PH.LEGS.flatMap(l => l.at.map(a => a[0])), used = [...placed, ...Object.values(PH.DAYSHOT), ...PH.SEEN.map(x => x[1])];
-say(used.every(k => PH.SHOTS[k] && PH.SHOTS[k].alt && fs.existsSync(path.join(__dirname, "..", "photos", k + ".jpg"))), "every photo used has a file and a description", `${placed.length} on the trail`);
+say(used.every(k => PH.SHOTS[k] && PH.SHOTS[k].alt && ["", "large"].every(d => fs.existsSync(path.join(__dirname, "..", "photos", d, k + ".jpg")))), "every photo used has both sizes and a description", `${placed.length} on the trail`);
 say(placed.every((k, i) => !i || PH.SHOTS[placed[i - 1]].d <= PH.SHOTS[k].d), "the trail runs in date order");
-say(["akita", "nikko", "kanazawa", "koyasan"].every(b => ["f", "q"].every(k => D.STOPS[b][k].every(([n]) => !PH.shotFor({ rows: [{ n }] })))), "places we skipped show no photo");
+say(["akita", "nikko", "kanazawa", "koyasan"].every(b => ["f", "q"].every(k => D.STOPS[b][k].every(([n]) => !PH.shotsFor({ rows: [{ n }] }).length))), "places we skipped show no photo");
+// A photo is never squashed or cropped: the shape we draw it at is the shape of the file.
+const size = f => { const b = fs.readFileSync(f); let i = 2; while (i < b.length) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); } };
+const off = Object.keys(PH.SHOTS).filter(k => ["", "large"].some(d => { const [w, h] = size(path.join(__dirname, "..", "photos", d, k + ".jpg")); return Math.abs(w / h / PH.ratio(k) - 1) > .01; }));
+say(!off.length, "every photo is drawn in its own shape", off.join(", "));
 
 // 6. The API route, with Claude faked.
 (async () => {
