@@ -50,6 +50,13 @@ const size = f => { const b = fs.readFileSync(f); let i = 2; while (i < b.length
 const off = Object.keys(PH.SHOTS).filter(k => ["", "large"].some(d => { const [w, h] = size(path.join(__dirname, "..", "photos", d, k + ".jpg")); return Math.abs(w / h / PH.ratio(k) - 1) > .01; }));
 say(!off.length, "every photo is drawn in its own shape", off.join(", "));
 
+// Every card has something to say, and nothing on it points at a story or a stop that isn't there.
+const deck = require(src("cards.js")), A = require(src("about.js"));
+say(deck.CARDS.every(c => A.EXTRA[c.d] && A.EXTRA[c.d].k.length === c.rows.length && A.EXTRA[c.d].st.length > 1), "each of our days has stories, and every row has a kind");
+say([...Object.values(A.EXTRA).flatMap(e => e.st), ...Object.values(A.TOLD).flat()].every(k => A.STORY[k]) && Object.keys(A.TOLD).every(k => deck.HINT[k]), "every story and stop named exists");
+say(deck.CARDS.every(c => c.rows.every(x => x[2])), "no line on a card is left bare");
+say([...D.BASES.map(b => b.id), "gate"].every(b => A.LOCAL[b] && A.LOCAL[b].eat && A.LOCAL[b].say.length === 3), "every base has food and a phrase");
+
 // 6. The API route, with Claude faked.
 (async () => {
   const ask = require("../api/ask.js"), call = async (method, body, ip = "1") => { const out = {}; const res = { status: s => (out.status = s, res), json: j => (out.body = j, res) }; await ask({ method, body, headers: { "x-forwarded-for": ip } }, res); return out; }, real = global.fetch;

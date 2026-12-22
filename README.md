@@ -17,7 +17,7 @@ It started as a real trip: three people, 6 to 19 November 2026. We wanted Kyoto,
 | **Route** | Set colour, quiet, sights and easy travel. It searches every order of nine bases and picks the nights. Mark a place as a must and it shows what that costs the rest of the trip. |
 | **Photo trail** | The trip in 21 photos, joined in the order it happened. Pick one to see it full size, step through the rest, or go to that day. Day cards show their photos whole, never cropped. A new route borrows a photo only for places we actually went. |
 | **Balance** | Slide between the famous list and the quiet places next door to it. |
-| **Day cards** | Times, what can't move, what to take, cash, and the questions that come up. Print them, or add them to a calendar. |
+| **Day cards** | A bar showing how the day is spent, then times, what can't move, what to take, cash, the stories behind the places, what a vegetarian can eat, and one phrase to have ready. Print them, or add them to a calendar. |
 | **Cost** | What the route on screen will cost, in rupees, dollars or yen. Travel comes from the hours on the route; everything else is a guess you can change. |
 | **Spending log** | Type "700+700+8000 shopping" or "changed $300 at 145" and it files the amount, the kind and how you paid. Edit, delete, undo, and see each day against the plan and the notes left in your pocket. |
 | **Running late** | Say how late you are. It keeps the tickets and the last bus, and says what to drop. |
@@ -74,6 +74,7 @@ npm test      # the trip's decisions, plus 2,160 routes turned into day cards
 |---|---|
 | `src/data.js` | Places, leaf dates, travel hours, the cash ledger |
 | `src/cards.js` | The fourteen day cards, and notes for every other stop |
+| `src/about.js` | Stories, food notes and phrases, for our days and for any other route |
 | `src/engine.js` | Route search, day builder, late-start rebuild, calendar file |
 | `src/money.js` | Trip cost, and the spending log |
 | `src/photos.js`, `photos/` | The trail, its captions and layout |
